@@ -8,15 +8,15 @@ def analyze_sentiment(review):
     Analyze the sentiment of a movie review using structured output.
     Returns a dictionary with 'thought' and 'sentiment' keys.
     """
-    # TODO: Create a prompt that:
-    # 1. Asks for sentiment analysis
-    # 2. Specifies the required output format
-    #       thought: [analysis]
-    #       sentiment: [positive/negative]
-    # 3. Includes the review text
-    prompt = """
-    # TODO: Add your prompt here
-    """
+    prompt = f"""
+    You are a sentiment analysis assistant. 
+    Analyze the following movie review. 
+    
+    Review: {review} 
+    
+    Provide your response in the following format:
+    thought: [Your analysis of the review]
+    sentiment: [positive/negative]  """
 
     response = client.chat.completions.create(
         model="gpt-4o-mini-2024-07-18",
@@ -25,13 +25,18 @@ def analyze_sentiment(review):
     )
 
     content = response.choices[0].message.content
-    # TODO: Parse the response to extract thought and sentiment
-    # The response should be in the format:
-    # thought: [analysis]
-    # sentiment: [positive/negative]
+
+    thought = ""
+    sentiment = ""
+    for line in content.split("\n"):
+        if line.startswith("thought:"):
+            thought = line[len("thought:"):].strip()
+        elif line.startswith("sentiment:"):
+            sentiment = line[len("sentiment:"):].strip()
+
     result = {
-        "thought": "",  # TODO: Extract thought
-        "sentiment": ""  # TODO: Extract sentiment
+        "thought": thought,
+        "sentiment": sentiment
     }
     
     return result
