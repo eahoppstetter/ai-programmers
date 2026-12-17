@@ -120,8 +120,7 @@ def search_documents(query, namespace, top_k=5):
     
     return docs_with_scores
 
-# TODO: Add traceable decorator to track this function in LangSmith
-# Example: https://docs.smith.langchain.com/observability/how_to_guides/log_traces_to_project
+@traceable(name="ask_openai")
 def ask_openai(query, documents):
     """Ask OpenAI a question with context from the documents."""
     # Join all documents into a single context string
