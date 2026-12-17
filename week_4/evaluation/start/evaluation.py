@@ -45,7 +45,9 @@ def perform_eval(llm_result, dataset_item):
         llm_output = json.loads(llm_result.outputs['output'])
         
         # Parse the expected output
-        expected_output = json.loads(dataset_item.outputs['output'])
+        expected_output = dataset_item.outputs['output']
+        if not isinstance(expected_output, dict):
+            expected_output = json.loads(expected_output)
         
         # Extract score from response
         # For a simpler implementation, let's manually calculate the score
@@ -59,7 +61,18 @@ def perform_eval(llm_result, dataset_item):
         return {"score": 0.0}
 
 # Evaluate the target task
-# TODO: Implement the evaluate function to run the evaluation
-# See https://docs.smith.langchain.com/evaluation for reference and examples
-# This should evaluate make_call_to_llm against the dataset_name using perform_eval
-# and create an experiment with the prefix "news_extraction_homework"
+results = evaluate(
+    make_call_to_llm,
+    data=dataset_name,
+    evaluators=[perform_eval],
+    experiment_prefix="news_extraction_homework",
+)
+
+print(f"Evaluation results: {results}")
+for row in results:
+    example = row["example"]
+    print(f"\nExample {example.id}")
+    print(f"  Expected: {(example.outputs or {}).get('output')}")
+    print(f"  Actual:   {(row['run'].outputs or {}).get('output')}")
+    for feedback in row["evaluation_results"]["results"]:
+        print(f"  {feedback.key}: {feedback.score}")
